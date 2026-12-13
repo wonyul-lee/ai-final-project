@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import sys
 
 import config
 
@@ -75,6 +76,13 @@ def 표_찍기(제목, 표, 단위=""):
     for 분류 in sorted(표, key=lambda k: -표[k]):
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
 
+def 내보내기(합계, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+        for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])
 
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
@@ -83,7 +91,7 @@ def 분석하고_출력하기(남김, 설정):
     표_찍기("분류별 합계", {k: v[0] for k, v in 묶음.items()}, 단위)
     표_찍기("분류별 건수", {k: v[1] for k, v in 묶음.items()}, "건")
     표_찍기("분류별 최댓값", {k: v[2] for k, v in 묶음.items()}, 단위)
-
+    내보내기({k: v[0] for k, v in 묶음.items()})
     print()
     if len(남김) > 0:
         전체합 = 0
@@ -94,7 +102,11 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 def main():
-    설정 = config.설정()
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]
+    else:
+        이름 = config.사용할_도메인
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
