@@ -84,6 +84,10 @@ def 내보내기(합계, 경로="결과.csv"):
         for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
             쓰기.writerow([분류, 값])
 
+def 찾기(묶음, 이름):
+    """분류 이름으로 검색해 [합계, 건수, 최댓값]을 돌려준다. 없으면 None."""
+    return 묶음.get(이름.strip())
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
@@ -119,6 +123,16 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+
+    if len(sys.argv) >= 3:
+        찾은 = 찾기(묶기(남김), sys.argv[2])
+        print()
+        if 찾은 is None:
+            print("[찾기] '%s' 분류가 없습니다" % sys.argv[2])
+        else:
+            print("[찾기] %s: 합계 %s %s · %d건 · 최댓값 %s %s" % (
+                sys.argv[2], format(찾은[0], ","), 설정["단위"], 찾은[1],
+                format(찾은[2], ","), 설정["단위"]))
 
 
 if __name__ == "__main__":
